@@ -1,0 +1,30 @@
+{
+  "name": "الفخامة | Al Fakhamah",
+  "short_name": "الفخامة",
+  "description": "شيلان الفخامة لصاحب الفخامة — أناقة، جودة، تميز",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#041033",
+  "theme_color": "#07184a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "المنتجات",
+      "url": "./index.html#products",
+      "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "السلة",
+      "url": "./index.html#cart",
+      "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}
