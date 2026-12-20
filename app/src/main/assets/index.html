@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07184a">
+<meta name="theme-color" content="#eef2ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -300,13 +300,24 @@ function defaultData(){
       storeNameEn:"Al Fakhamah",
       tagline:"شيلان الفخامة لصاحب الفخامة",
       slogan:"أناقة ... جودة ... تميز",
-      whatsapp:"967700000000",
+      whatsapp:"00967772503799",
       currency:"ريال",
       deliveryFee:2000,
       freeDeliveryFrom:100000,
       paymentMethods:["نقدي عند الاستلام","تحويل إلكتروني","محفظة إلكترونية"],
       accountingNote:"خدمة الربط المباشر مع النظام المحاسبي متاحة عند الطلب عبر واتساب المتجر.",
-      adminPin:"1234"
+      adminPin:"1234",
+      brandIdentity:"navy-gold",
+      marketingCopy:{
+        daily:"أناقة تُرى… وفخامة تُعاش",
+        friday:"فخامتك تبدأ من اختيارك",
+        ramadan:"في رمضان… فخامة تهدي فرحة",
+        eidFitr:"عيدكم فخامة وفرح… كل عام وأنتم بخير",
+        eidAdha:"في عيد الأضحى… أناقة تليق بفرحتكم",
+        yemenUnity:"وحدة تجمعنا… وفخامة تميزنا",
+        yemenSep26:"أصالة يمنية… وأناقة لا تُنسى",
+        yemenOct14:"من أصالة اليمن نختار فخامتنا"
+      }
     },
     categories:["الكل","شيلان ملكية","شيلان مطرزة","شيلان مناسبات","إكسسوارات"],
     products:[
@@ -327,7 +338,9 @@ function defaultData(){
        badge:"",icon:"💎",image:""},
       {id:"p6",name:"طقم شال هدية فاخر",cat:"شيلان مناسبات",price:45000,oldPrice:52000,
        desc:"طقم شال فاخر بتغليف هدية أنيق، مثالي للإهداء.",
-       badge:"هدية",icon:"🎁",image:""}
+       badge:"هدية",icon:"🎁",image:""},
+      {id:"p1797430877220",name:"سجاد الفخامة",cat:"إكسسوارات",price:0,oldPrice:0,
+       desc:"سجاد لتعليم الصغار الصلاه",badge:"",icon:"🧣",image:""}
     ],
     offers:[
       {title:"خصم 15%",desc:"على شال المناسبات لفترة محدودة"},
@@ -335,9 +348,11 @@ function defaultData(){
       {title:"توصيل مجاني",desc:"للطلبات فوق 100,000 ريال"}
     ],
     notifications:[
-      {title:"عرض موسمي جديد",text:"خصم يصل إلى 20% على الشيلان الملكي"},
-      {title:"تحديث التطبيق",text:"تمت إضافة حجز الطلبات المباشر عبر واتساب"},
-      {title:"دفع آمن",text:"نقدي عند الاستلام أو تحويل إلكتروني"}
+      {title:"صنعاء",text:"الفخامة لصاحب الفخامة",read:true},
+      {title:"صنعاء",text:"الفخامة لصاحب الفخامة",read:true},
+      {title:"عرض موسمي جديد",text:"خصم يصل إلى 20% على الشيلان الملكي",read:true},
+      {title:"تحديث التطبيق",text:"تمت إضافة حجز الطلبات المباشر عبر واتساب",read:true},
+      {title:"دفع آمن",text:"نقدي عند الاستلام أو تحويل إلكتروني",read:true}
     ]
   };
 }
@@ -386,7 +401,7 @@ let lastCustomer = load('fk_last_customer', {name:'', phone:''}) || {name:'', ph
 let currentCat = 'الكل';
 let searchQuery = '';
 let currentView = 'home';
-let currentTheme = (function(){ try{ return localStorage.getItem('fk_theme') || 'dark'; }catch(e){ return 'dark'; } })();
+let currentTheme = (function(){ try{ return localStorage.getItem('fk_theme') || 'light'; }catch(e){ return 'light'; } })();
 let deferredPrompt = null;
 let confirmCb = null;
 let toastTimer = null;
@@ -691,8 +706,12 @@ function openExternal(url){
   window.open(url, '_blank');
 }
 
+function whatsappNumber(){
+  return String(DATA.settings.whatsapp || '').replace(/\D/g, '').replace(/^00/, '');
+}
+
 function sendWhatsApp(order){
-  const num = String(DATA.settings.whatsapp || '').replace(/\D/g, '');
+  const num = whatsappNumber();
   if(!num || num === '967700000000'){
     toast('⚠️ اضبط رقم واتساب المتجر من لوحة التحكم أولاً');
     return;
@@ -1009,7 +1028,7 @@ function showAcc(){
   `);
 }
 function contactStore(){
-  const num = String(DATA.settings.whatsapp || '').replace(/\D/g, '');
+  const num = whatsappNumber();
   if(!num || num === '967700000000'){
     toast('⚠️ اضبط رقم واتساب المتجر من لوحة التحكم');
     return;
