@@ -24,6 +24,9 @@ html[data-theme="light"]{
   --border:rgba(7,24,74,.18); --nav:#ffffff; --shadow:0 6px 18px rgba(7,24,74,.12);
   --danger:#dc2626; --ok:#15803d; --hero1:#ffffff; --hero2:#e6edff;
 }
+html[data-brand="emerald-gold"]{--gold:#f6c84b;--gold2:#b58a12;--bg2:#082f2a;--card:#0d443a;--card2:#145247;--hero1:#0d443a;--hero2:#082f2a}
+html[data-brand="burgundy-gold"]{--gold:#d7b24a;--gold2:#8b6a1d;--bg2:#3a0917;--card:#551424;--card2:#682032;--hero1:#551424;--hero2:#3a0917}
+html[data-brand="sand-gold"]{--gold:#d8b66a;--gold2:#9c7b3d;--bg2:#55472f;--card:#68593e;--card2:#7a6a48;--hero1:#68593e;--hero2:#55472f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;overflow-x:hidden}
@@ -32,7 +35,8 @@ body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,
   border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
 .h-left{display:flex;align-items:center;gap:10px;min-width:0}
 .logo-mini{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#ffe680,#ffd700,#c99700);
-  color:#07184a;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;flex:none}
+  color:#07184a;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;flex:none;overflow:hidden}
+.logo-mini img{width:100%;height:100%;object-fit:cover}
 .h-title{font-size:16px;font-weight:900;color:var(--gold-text);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h-sub{font-size:10.5px;color:var(--muted);letter-spacing:.5px}
 .bell{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--card);
@@ -197,7 +201,7 @@ label{display:block;font-size:12.5px;color:var(--muted);margin-top:8px;font-weig
 
 <header class="app-header">
   <div class="h-left">
-    <div class="logo-mini">✦</div>
+    <button id="headerLogo" class="logo-mini" type="button" aria-label="تغيير الشعار" onclick="openLogoSettings()">✦</button>
     <div>
       <div class="h-title" id="headerName">الفخامة</div>
       <div class="h-sub" id="headerSub">Al Fakhamah</div>
@@ -290,7 +294,8 @@ const LS = {
   data: 'fk_data_v1',
   cart: 'fk_cart_v1',
   orders: 'fk_orders_v1',
-  favs: 'fk_favs_v1'
+  favs: 'fk_favs_v1',
+  ledger: 'fk_ledger_v1'
 };
 
 function defaultData(){
@@ -308,6 +313,7 @@ function defaultData(){
       accountingNote:"خدمة الربط المباشر مع النظام المحاسبي متاحة عند الطلب عبر واتساب المتجر.",
       adminPin:"1234",
       brandIdentity:"navy-gold",
+      logo:"",
       marketingCopy:{
         daily:"أناقة تُرى… وفخامة تُعاش",
         friday:"فخامتك تبدأ من اختيارك",
@@ -396,6 +402,8 @@ let orders = load(LS.orders, []);
 if(!Array.isArray(orders)) orders = [];
 let favs = load(LS.favs, []);
 if(!Array.isArray(favs)) favs = [];
+let ledger = load(LS.ledger, []);
+if(!Array.isArray(ledger)) ledger = [];
 let lastCustomer = load('fk_last_customer', {name:'', phone:''}) || {name:'', phone:''};
 
 let currentCat = 'الكل';
@@ -411,6 +419,7 @@ function saveData(){ setLS(LS.data, JSON.stringify(DATA)); }
 function saveCart(){ setLS(LS.cart, JSON.stringify(cart)); }
 function saveOrders(){ setLS(LS.orders, JSON.stringify(orders)); }
 function saveFavs(){ setLS(LS.favs, JSON.stringify(favs)); }
+function saveLedger(){ setLS(LS.ledger, JSON.stringify(ledger)); }
 
 function fmt(n){
   return Number(n || 0).toLocaleString('en-US') + ' ' + esc(DATA.settings.currency || '');
@@ -475,6 +484,13 @@ function applySettings(){
   const hs = document.getElementById('headerSub');
   if(hn) hn.textContent = s.storeName;
   if(hs) hs.textContent = s.storeNameEn;
+  document.documentElement.dataset.brand = s.brandIdentity || 'navy-gold';
+  const logo = document.getElementById('headerLogo');
+  if(logo){
+    logo.innerHTML = s.logo
+      ? `<img src="${esc(s.logo)}" alt="${esc(s.storeName)}">`
+      : '✦';
+  }
 }
 
 /* ===================== المنتجات ===================== */
@@ -1021,11 +1037,121 @@ function showPay(){
   `);
 }
 function showAcc(){
-  openModal('الربط المحاسبي', `
+  const income = ledger.filter(x => x.type === 'إيراد').reduce((sum,x) => sum + Number(x.amount || 0), 0);
+  const expense = ledger.filter(x => x.type === 'مصروف').reduce((sum,x) => sum + Number(x.amount || 0), 0);
+  const debt = ledger.filter(x => x.type === 'ذمة').reduce((sum,x) => sum + Number(x.amount || 0), 0);
+  openModal('الدفتر المحاسبي', `
+    <div class="summary-mini">
+      <div class="row"><span>الإيرادات</span><b>${fmt(income)}</b></div>
+      <div class="row"><span>المصروفات</span><b>${fmt(expense)}</b></div>
+      <div class="row"><span>صافي الدفتر</span><b>${fmt(income - expense)}</b></div>
+      <div class="row total"><span>الذمم والديون</span><b>${fmt(debt)}</b></div>
+    </div>
+    <label>نوع القيد</label>
+    <select id="ledgerType"><option>إيراد</option><option>مصروف</option><option>ذمة</option></select>
+    <label>البيان / اسم العميل</label>
+    <input id="ledgerName" placeholder="بيع أو مصروف أو عميل">
+    <label>المبلغ</label>
+    <input id="ledgerAmount" type="number" min="0" inputmode="decimal">
+    <button class="btn-gold" onclick="addLedgerEntry()">➕ تسجيل القيد</button>
     <div class="hint">${esc(DATA.settings.accountingNote || '')}</div>
-    <button class="btn-gold" onclick="contactStore()">💬 تواصل للتفعيل</button>
-    <button class="btn-ghost" onclick="closeModal()">إغلاق</button>
+    <button class="btn-ghost" onclick="exportLedgerCsv()">📤 تصدير CSV</button>
+    ${ledger.length ? ledger.slice().reverse().map((x,i) => `
+      <div class="adm-row">
+        <div><b>${esc(x.name)}</b><small>${esc(x.type)} — ${fmt(x.amount)} — ${esc(x.date)}</small></div>
+        <div class="adm-actions"><button class="danger" onclick="deleteLedgerEntry(${ledger.length - 1 - i})">حذف</button></div>
+      </div>`).join('') : '<div class="empty">لا توجد قيود محاسبية بعد</div>'}
   `);
+}
+function addLedgerEntry(){
+  const name = val('ledgerName');
+  const amount = Number(val('ledgerAmount'));
+  if(!name || !(amount > 0)){ toast('⚠️ أدخل البيان والمبلغ'); return; }
+  ledger.push({
+    type: val('ledgerType'),
+    name,
+    amount,
+    date: new Date().toLocaleString('ar-EG')
+  });
+  saveLedger();
+  showAcc();
+  toast('✅ تم تسجيل القيد');
+}
+function deleteLedgerEntry(index){
+  if(index >= 0 && index < ledger.length){
+    ledger.splice(index, 1);
+    saveLedger();
+    showAcc();
+  }
+}
+function exportLedgerCsv(){
+  const currency = DATA.settings.currency || '';
+  const rows = [['النوع','البيان','المبلغ','التاريخ'], ...ledger.map(x => [x.type,x.name,x.amount,x.date])];
+  const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g,'""') + '"').join(',')).join('\n');
+  openModal('تصدير الدفتر', `
+    <p class="hint">انسخ النص وافتحه في Excel بصيغة CSV.</p>
+    <textarea id="ledgerCsv" rows="12" readonly>${esc(csv)}</textarea>
+    <button class="btn-gold" onclick="copyText('ledgerCsv')">📋 نسخ الكشف</button>
+  `);
+}
+function copyText(id){
+  const ta = document.getElementById(id);
+  if(!ta) return;
+  ta.select();
+  ta.setSelectionRange(0, 999999);
+  try{ document.execCommand('copy'); toast('✅ تم النسخ'); }
+  catch(e){ toast('انسخ النص يدويًا'); }
+}
+function openLogoSettings(){
+  openModal('الشعار والهوية', `
+    <label>رفع شعار من الهاتف</label>
+    <input id="logoFile" type="file" accept="image/*">
+    <label>الهوية اللونية</label>
+    <select id="brandIdentity">
+      <option value="navy-gold">كحلي وذهبي</option>
+      <option value="emerald-gold">زمردي وذهبي</option>
+      <option value="burgundy-gold">عنابي وذهبي</option>
+      <option value="sand-gold">رملي وذهبي</option>
+    </select>
+    <button class="btn-gold" onclick="saveLogoSettings()">💾 حفظ الشعار والهوية</button>
+    <button class="btn-ghost" onclick="restoreLogo()">استعادة الشعار الافتراضي</button>
+  `);
+  const select = document.getElementById('brandIdentity');
+  if(select) select.value = DATA.settings.brandIdentity || 'navy-gold';
+}
+function saveLogoSettings(){
+  const file = document.getElementById('logoFile');
+  DATA.settings.brandIdentity = val('brandIdentity');
+  if(file && file.files && file.files[0]){
+    if(file.files[0].size > 2 * 1024 * 1024){
+      toast('⚠️ اختر صورة أصغر من 2 ميجابايت');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      DATA.settings.logo = String(reader.result || '');
+      saveData();
+      applySettings();
+      closeModal();
+      renderAll();
+      toast('✅ تم حفظ الشعار والهوية');
+    };
+    reader.readAsDataURL(file.files[0]);
+  } else {
+    saveData();
+    applySettings();
+    closeModal();
+    renderAll();
+    toast('✅ تم حفظ الهوية');
+  }
+}
+function restoreLogo(){
+  DATA.settings.logo = '';
+  saveData();
+  applySettings();
+  closeModal();
+  renderAll();
+  toast('تمت استعادة الشعار الافتراضي');
 }
 function contactStore(){
   const num = whatsappNumber();
@@ -1113,6 +1239,7 @@ function exportData(){
     cart,
     orders,
     favs,
+    ledger,
     theme: currentTheme,
     exportedAt: new Date().toISOString()
   };
@@ -1169,6 +1296,7 @@ function doImport(){
     }
     if(Array.isArray(obj.orders)){ orders = obj.orders; saveOrders(); }
     if(Array.isArray(obj.favs)){ favs = obj.favs; saveFavs(); }
+    if(Array.isArray(obj.ledger)){ ledger = obj.ledger; saveLedger(); }
     if(obj.theme === 'dark' || obj.theme === 'light'){
       currentTheme = obj.theme;
       setLS('fk_theme', currentTheme);
@@ -1188,6 +1316,7 @@ function resetAll(){
     localStorage.removeItem(LS.cart);
     localStorage.removeItem(LS.orders);
     localStorage.removeItem(LS.favs);
+    localStorage.removeItem(LS.ledger);
     localStorage.removeItem('fk_theme');
     localStorage.removeItem('fk_last_customer');
   }catch(e){}
